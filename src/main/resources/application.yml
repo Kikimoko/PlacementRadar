@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: placement-radar
+
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/placementradar}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope:
+              - openid
+              - profile
+              - email
+              - https://www.googleapis.com/auth/gmail.readonly
+              - https://www.googleapis.com/auth/calendar.events
+
+server:
+  port: 8080
+
+# --- Application-specific config ---
+placementradar:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-real-256-bit-secret-in-prod}
+    expiry-minutes: 60
+
+  llm:
+    ollama-base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    model: ${OLLAMA_MODEL:qwen3:8b}
+    # confidence below this threshold is flagged for user confirmation instead of auto-accepted
+    confidence-threshold: 0.75
+
+  gmail:
+    poll-interval-ms: 300000   # 5 minutes
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
